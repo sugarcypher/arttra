@@ -4127,6 +4127,91 @@
     "timestamp": "2026-05-31T20:26:07.525442"
   },
   {
+    "id": "BRC-NAT-31CE0BE3",
+    "sku": "BRC-NAT-31CE0BE3",
+    "title": "The Orb Was Already There When We Pulled Over",
+    "description": "A tall composition in deep red, black and grey, worked in textures that read like weather. The darker passages hold most of the detail.",
+    "style": "Naturalis",
+    "category": "Art Prints",
+    "colorPalette": [
+      "#826b6d",
+      "#453841",
+      "#492727",
+      "#12242d",
+      "#530b0e",
+      "#0b1319"
+    ],
+    "namedColors": [
+      {
+        "name": "Pewter",
+        "code": "PEW",
+        "hex": "#826b6d"
+      },
+      {
+        "name": "Cinder",
+        "code": "CIN",
+        "hex": "#453841"
+      },
+      {
+        "name": "Vermillion",
+        "code": "VRM",
+        "hex": "#492727"
+      },
+      {
+        "name": "Obsidian",
+        "code": "OBS",
+        "hex": "#12242d"
+      },
+      {
+        "name": "Carmine",
+        "code": "CRM",
+        "hex": "#530b0e"
+      }
+    ],
+    "bestProducts": [
+      "Framed Print",
+      "Canvas",
+      "Metal Print"
+    ],
+    "seoKeywords": [
+      "arttra",
+      "naturalis",
+      "art prints",
+      "wall art",
+      "contemporary"
+    ],
+    "priceTiers": {
+      "startingPrice": 79
+    },
+    "thumb": "./assets/images/gallery/thumbs/thumb_IMG_2051.webp",
+    "image": "./assets/images/gallery/web/IMG_2051.webp",
+    "printDimensions": {
+      "widthInches": 11.2,
+      "heightInches": 20.0,
+      "dpi": 300,
+      "pixelWidth": 3347,
+      "pixelHeight": 6000
+    },
+    "sourcePixels": {
+      "w": 1060,
+      "h": 1900
+    },
+    "canvasCropped": true,
+    "vectorRoute": "raster",
+    "imageProfile": {
+      "edge_density": 0.0501,
+      "color_complexity": 256,
+      "gradient_ratio": 0.054,
+      "detail_frequency": 0.3254,
+      "contrast_range": 1.0,
+      "avg_luminance": 0.1856,
+      "route": "raster",
+      "route_reason": "Complex image"
+    },
+    "isPhotography": false,
+    "timestamp": "2026-05-31T20:26:07.381441"
+  },
+  {
     "id": "BRC-INT-8F8B70A4",
     "sku": "BRC-INT-8F8B70A4",
     "title": "Lime Vein in Grey Country",
