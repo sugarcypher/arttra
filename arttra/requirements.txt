@@ -1,7 +1,12 @@
+# Local tools (scraper and processor). Exact versions, so a new or tampered release
+# can't enter unnoticed; Pillow matches requirements-build.txt. Pillow 12.x had 88
+# published advisories (all fixed by 13.0.0), which is why it is pinned here too.
+# To update: change a version here and in requirements-build.txt together.
+
 # Core scraping
-instaloader>=4.10
+instaloader==4.16.1
 
 # Image processing
-Pillow>=10.0
+Pillow==13.0.0
 
 # Everything else is stdlib
