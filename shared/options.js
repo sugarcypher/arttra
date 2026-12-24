@@ -116,13 +116,17 @@ export function resolveOption(art, catalog, key) {
   const raw = (m.sizes || []).find(s => s.id === sizeId);
   let frame = "";
   let variantId = 0;
+  const orient = orientationFor(art);
+  // Some products (the rug) have a separate variant for each way up. The variant
+  // then carries the orientation, so none is sent to Printful with the file.
+  const oriented = !!(raw.variants && raw.variants.vertical && raw.variants.horizontal);
   if (Array.isArray(m.frames) && m.frames.length) {
     frame = m.frames.find(f => slug(f) === frameSlug) || "";
     if (!frame) return null;
     variantId = Number(raw.variants && raw.variants[frame]) || 0;
   } else {
     if (frameSlug) return null;
-    variantId = Number(raw.variants && (raw.variants.default || Object.values(raw.variants)[0])) || 0;
+    variantId = Number(raw.variants && (raw.variants[orient] || raw.variants.default || Object.values(raw.variants)[0])) || 0;
   }
   if (!variantId) return null;
   const label = `${m.label}, ${size.label}${frame ? `, ${frame} frame` : ""}`;
@@ -131,7 +135,8 @@ export function resolveOption(art, catalog, key) {
     price: size.price, ppi: size.ppi, variantId, needsUpscale: !!size.needsUpscale,
     shipping: Number(raw.shipping || m.shipping) || 0,
     placement: m.placement || "default", technique: m.technique || "digital",
-    orientation: orientationFor(art), label,
+    orientation: oriented ? "none" : orient, label,
+    shipsTo: Array.isArray(m.shipsTo) ? m.shipsTo : null,
   };
 }
 
