@@ -862,6 +862,57 @@
     }
    ],
    "description": "Dye-sublimated aluminum with a high-gloss finish and float mount."
+  },
+  {
+   "id": "rug",
+   "label": "Area rug",
+   "short": "Area rug",
+   "floor": true,
+   "minPpi": 100,
+   "placement": "front",
+   "technique": "sublimation",
+   "blurb": "Soft polyester chenille with hemmed edges and a coated grey backing that helps it stay put, printed edge to edge on one side. Finished size can vary by up to 3.5″. Ships within the United States.",
+   "printfulProduct": 924,
+   "shipping": 25,
+   "shipsTo": [
+    "US"
+   ],
+   "sizes": [
+    {
+     "id": "24x36",
+     "label": "24″ × 36″",
+     "w": 24.0,
+     "h": 36.0,
+     "price": 69,
+     "variants": {
+      "vertical": 23702,
+      "horizontal": 23705
+     }
+    },
+    {
+     "id": "36x60",
+     "label": "36″ × 60″",
+     "w": 36.0,
+     "h": 60.0,
+     "price": 129,
+     "variants": {
+      "vertical": 23703,
+      "horizontal": 23706
+     }
+    },
+    {
+     "id": "48x72",
+     "label": "48″ × 72″",
+     "w": 48.0,
+     "h": 72.0,
+     "price": 189,
+     "variants": {
+      "vertical": 23704,
+      "horizontal": 23707
+     }
+    }
+   ],
+   "description": "Soft polyester chenille with hemmed edges and a coated grey backing that helps it stay put, printed edge to edge on one side. Finished size can vary by up to 3.5″. Ships within the United States."
   }
  ],
  "upscale": {

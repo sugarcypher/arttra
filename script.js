@@ -190,6 +190,7 @@ function fromLine(art) {
   }
   const p = startingPrice(art, products);
   if (!p) return "Prints on request";
+  if (!art._maxLong) return `Rug from ${esc(fmt(p))}`;
   // The same option list the detail view offers, so "up to" is always a size
   // a buyer can actually pick.
   return `<span class="card__pfx">Prints from</span><span class="card__pfx-m">From</span> ${esc(fmt(p))} \u00b7 up to ${esc(String(art._maxLong))}\u2033`;
@@ -265,7 +266,7 @@ function prepArt(art) {
 function prepOptions(art) {
   const groups = optionsForArtwork(art, products);
   art._groups = groups;
-  art._maxLong = groups.length ? Math.max(...groups.flatMap(g => g.sizes.map(s => Math.max(s.w, s.h)))) : 0;
+  art._maxLong = Math.max(0, ...groups.filter(g => !g.material.floor).flatMap(g => g.sizes.map(s => Math.max(s.w, s.h))));
 }
 
 // ---- Scroll lock + layers (focus trap, Esc) ----
@@ -707,7 +708,7 @@ function updateWall({ animateSize = false } = {}) {
   if (sel) { w = sel.w; h = sel.h; }
   else { const long = 24; if (art._w >= art._h) { w = long; h = Math.round(long * art._h / art._w); } else { h = long; w = Math.round(long * art._w / art._h); } }
   let maxW = w, maxH = h;
-  for (const g of groups) for (const s of g.sizes) { maxW = Math.max(maxW, s.w); maxH = Math.max(maxH, s.h); }
+  for (const g of groups) if (!g.material.floor) for (const s of g.sizes) { maxW = Math.max(maxW, s.w); maxH = Math.max(maxH, s.h); }
   const floorPx = Math.round(Math.min(64, Math.max(22, H * .075)));
   const topReserve = isNarrow() ? 160 : 112;
   const usableH = H - floorPx - topReserve;
@@ -721,6 +722,10 @@ function updateWall({ animateSize = false } = {}) {
   const originX = W / 2 - ((rightEdge - half) / 2) * scale;
   const bottomIn = Math.max(57 - h / 2, SOFA_H + 8);
   const mat = known ? pick.material : "paper";
+  wallEl.classList.remove("is-floor");
+  pieceEl.style.transform = "";
+  const rug = known && groups.find(x => x.material.id === mat && x.material.floor);
+  if (rug) { layRug(art, rug, w, h, W, H); return; }
 
   wallEl.style.setProperty("--floor", floorPx + "px");
   stageEl.style.setProperty("--floor", floorPx + "px");
@@ -762,6 +767,38 @@ function updateWall({ animateSize = false } = {}) {
     ? `True scale \u00b7 84\u2033 sofa${showPerson ? " \u00b7 5\u20329\u2033 figure" : ""}${isNarrow() ? "" : " \u00b7 hung at gallery height"}`
     : `Scale preview at 24\u2033 \u00b7 84\u2033 sofa${showPerson ? " \u00b7 5\u20329\u2033 figure" : ""}`;
   pieceEl.setAttribute("aria-label", `${art.title || "Artwork"} shown ${known ? `at ${w} by ${h} inches` : ""} on a wall above an 84 inch sofa`);
+}
+// A rug lies on the floor in front of the sofa. The near edge is at true scale;
+// the depth is foreshortened as it would be from standing height.
+const RUG_TILT = 62;
+function layRug(art, group, w, h, W, H) {
+  const flat = Math.cos(RUG_TILT * Math.PI / 180);
+  const maxH = Math.max(...group.sizes.map(s => s.h));
+  const showPerson = W / Math.max(1, H) > .95;
+  const right = showPerson ? SOFA_W / 2 + 14 + PERSON_W : SOFA_W / 2;
+  const lip = 30, topReserve = isNarrow() ? 110 : 125;
+  const scale = Math.max(1, Math.min(W / (SOFA_W / 2 + right + 14), (H - topReserve - lip) / ((showPerson ? PERSON_H : SOFA_H + 14) + maxH * flat + 4)));
+  const floorPx = Math.round(lip + (maxH * flat + 4) * scale);
+  const originX = W / 2 - ((right - SOFA_W / 2) / 2) * scale;
+  wallEl.classList.add("is-floor", "hide-dims");
+  wallEl.style.setProperty("--floor", floorPx + "px");
+  stageEl.style.setProperty("--floor", floorPx + "px");
+  const sofa = $("#sofa"), person = $("#person");
+  Object.assign(sofa.style, { left: (originX - SOFA_W / 2 * scale) + "px", width: SOFA_W * scale + "px", height: SOFA_H * scale + "px" });
+  person.hidden = !showPerson;
+  Object.assign(person.style, { left: (originX + (SOFA_W / 2 + 14) * scale) + "px", width: PERSON_W * scale + "px", height: PERSON_H * scale + "px" });
+  pieceEl.className = "piece mat-rug";
+  for (const k of ["--fw", "--depth", "--depth0"]) pieceEl.style.setProperty(k, "0px");
+  pieceEl.style.setProperty("--c", safeColor(art._edge));
+  Object.assign(pieceEl.style, {
+    left: (originX - w * scale / 2) + "px", bottom: lip + "px", width: w * scale + "px", height: h * scale + "px",
+    transform: `perspective(${Math.round(220 * scale)}px) rotateX(${RUG_TILT}deg)`,
+  });
+  const cm = (v) => Math.round(v * 2.54);
+  $("#scaleSize").textContent = `${w}\u2033 \u00d7 ${h}\u2033`;
+  $("#scaleNote").textContent = `${cm(w)} \u00d7 ${cm(h)} cm`;
+  $("#stageCaption").textContent = `On the floor \u00b7 84\u2033 sofa${showPerson ? " \u00b7 5\u20329\u2033 figure" : ""}`;
+  pieceEl.setAttribute("aria-label", `${art.title || "Artwork"} shown as a ${w} by ${h} inch rug on the floor in front of an 84 inch sofa`);
 }
 if ("ResizeObserver" in window) new ResizeObserver(() => { if (viewerOpen()) updateWall(); }).observe(wallEl);
 
@@ -1027,9 +1064,11 @@ function renderPicker(changed) {
   // Name where the largest size lives, so "up to" on the card always matches
   // a size the buyer can find here.
   let big = null;
-  for (const x of groups) for (const sz of x.sizes) if (!big || Math.max(sz.w, sz.h) > Math.max(big.s.w, big.s.h) || (Math.max(sz.w, sz.h) === Math.max(big.s.w, big.s.h) && sz.w * sz.h > big.s.w * big.s.h)) big = { s: sz, m: x.material };
-  if (big) html += `<div class="fineprint__line">Largest for this piece: ${esc(big.s.label)} in ${esc(big.m.short || big.m.label)} \u00b7 sizes are limited to what its file prints sharp.</div>`;
+  for (const x of groups) if (!x.material.floor) for (const sz of x.sizes) if (!big || Math.max(sz.w, sz.h) > Math.max(big.s.w, big.s.h) || (Math.max(sz.w, sz.h) === Math.max(big.s.w, big.s.h) && sz.w * sz.h > big.s.w * big.s.h)) big = { s: sz, m: x.material };
+  if (big) html += `<div class="fineprint__line">Largest ${groups.some(x => x.material.floor) ? "wall print" : "for this piece"}: ${esc(big.s.label)} in ${esc(big.m.short || big.m.label)} \u00b7 sizes are limited to what its file prints sharp.</div>`;
   box.innerHTML = html;
+  const usOnly = Array.isArray(g.material.shipsTo) && g.material.shipsTo.join() === "US";
+  $(".buybar__note").textContent = `Printed to order \u00b7 Secure checkout via Stripe \u00b7 Ships ${usOnly ? "within the US" : "worldwide"}`;
   $("#modalPriceLabel").textContent = sel ? sel.label : "";
   $("#modalPrice").textContent = sel ? fmt(sel.price) : "";
   const refocus = (sel2) => { const el = box.querySelector(sel2); if (el) el.focus({ preventScroll: true }); };
@@ -1289,8 +1328,8 @@ function injectItemList() {
   try {
     const base = "https://arttra.art/";
     const abs = (p) => { const v = rawUrl(p); return v ? new URL(v, base).href : undefined; };
-    const items = artworks.filter(a => a._groups && a._groups.length).map((a, i) => {
-      const prices = a._groups.flatMap(g => g.sizes.map(s => s.price));
+    const items = artworks.filter(a => a._maxLong).map((a, i) => {
+      const prices = a._groups.filter(g => !g.material.floor).flatMap(g => g.sizes.map(s => s.price));
       return { "@type": "ListItem", position: i + 1, item: {
         "@type": "Product", name: a.title, sku: a.sku, image: abs(a.image || a.thumb), url: base + "#art=" + encodeURIComponent(a.id),
         brand: { "@type": "Brand", name: "ARTTRA" }, category: "Art Prints",

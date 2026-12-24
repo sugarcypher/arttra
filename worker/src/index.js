@@ -204,6 +204,7 @@ async function handleCheckout(request, env, origin) {
       qty, sku: id, name: `${art.title} \u2014 ${opt.label}`, amount: Math.round(opt.price * 100), image: art.image,
       option: opt.key, variantId: opt.variantId, orientation: opt.orientation,
       placement: opt.placement, technique: opt.technique, needsUpscale: opt.needsUpscale, shipping: opt.shipping,
+      shipsTo: opt.shipsTo,
     });
   }
 
@@ -356,8 +357,13 @@ async function createCheckoutSession(env, lineItems) {
 
   // Printful needs a shipping address — collect it.
   // Printful ships worldwide; this list covers its main markets. Extend freely.
-  for (const country of ["US", "CA", "GB", "AU", "NZ", "IE", "DE", "FR", "NL", "BE", "LU", "AT", "CH",
-    "IT", "ES", "PT", "DK", "SE", "NO", "FI", "PL", "CZ", "JP", "SG", "HK", "KR", "MX", "AE", "IL"]) {
+  // An item that ships to fewer places (shipsTo in products.json) narrows the
+  // whole order to the countries every item can reach.
+  const countries = ["US", "CA", "GB", "AU", "NZ", "IE", "DE", "FR", "NL", "BE", "LU", "AT", "CH",
+    "IT", "ES", "PT", "DK", "SE", "NO", "FI", "PL", "CZ", "JP", "SG", "HK", "KR", "MX", "AE", "IL"]
+    .filter(c => lineItems.every(li => !li.shipsTo || li.shipsTo.includes(c)));
+  if (!countries.length) throw new Error("These items can't ship together. Please order them separately.");
+  for (const country of countries) {
     form.append("shipping_address_collection[allowed_countries][]", country);
   }
 
@@ -628,7 +634,8 @@ async function onCheckoutSessionCompleted(session, env) {
           // selects vertical/horizontal print on a rectangular variant.
           placement: meta.placement || env.PRINTFUL_PLACEMENT || "default",
           technique: meta.technique || env.PRINTFUL_TECHNIQUE || "digital",
-          orientation,
+          // "none": the variant itself is portrait or landscape (rugs).
+          ...(orientation === "none" ? {} : { orientation }),
           layers: [{ type: "file", url: printUrl }],
         },
       ],
